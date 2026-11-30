@@ -1,5 +1,7 @@
-const { celebrate, Joi } = require('celebrate');
-const { MEDIA_PATH, VIDEO_URL } = require('../utils/media');
+import { celebrate, Joi } from 'celebrate';
+import media from '../utils/media.js';
+
+const { MEDIA_PATH, VIDEO_URL } = media;
 
 const mongoId = Joi.string().hex().length(24).required();
 const mediaPath = Joi.string().pattern(MEDIA_PATH);
@@ -21,24 +23,21 @@ const cardFields = {
   })),
 };
 
-const createCardSchema = Joi.object({
+export const createCardSchema = Joi.object({
   ...cardFields,
   name: cardFields.name.required(),
   cardId: cardFields.cardId.required(),
 });
 
-module.exports = {
-  createCardSchema,
-  validateCreateCard: celebrate({ body: createCardSchema }),
-  validateUpdateCard: celebrate({
-    params: Joi.object({ _id: mongoId }),
-    body: Joi.object(cardFields).min(1),
+export const validateCreateCard = celebrate({ body: createCardSchema });
+export const validateUpdateCard = celebrate({
+  params: Joi.object({ _id: mongoId }),
+  body: Joi.object(cardFields).min(1),
+});
+export const validateDeleteCard = celebrate({ params: Joi.object({ _id: mongoId }) });
+export const validateLogin = celebrate({
+  body: Joi.object({
+    email: Joi.string().email({ tlds: { allow: false } }).max(254).required(),
+    password: Joi.string().max(72).required(),
   }),
-  validateDeleteCard: celebrate({ params: Joi.object({ _id: mongoId }) }),
-  validateLogin: celebrate({
-    body: Joi.object({
-      email: Joi.string().email({ tlds: { allow: false } }).max(254).required(),
-      password: Joi.string().max(72).required(),
-    }),
-  }),
-};
+});

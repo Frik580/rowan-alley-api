@@ -7,7 +7,7 @@
     "start": "node --env-file-if-exists=.env app.js",
     "dev": "nodemon --exec \"node --env-file-if-exists=.env\" app.js",
     "lint": "npx eslint .",
-    "test": "node --test"
+    "test": "node --no-experimental-require-module --test"
   },
   "repository": {
     "type": "git",

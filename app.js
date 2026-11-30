@@ -2,7 +2,6 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
-const { errors } = require('celebrate');
 const { origin, jwtSecret, mediaRoot } = require('./utils/config');
 const { connect, readOnly, cloud } = require('./utils/database');
 const { MEDIA_PATH } = require('./utils/media');
@@ -50,7 +49,6 @@ function createApp() {
   }
   app.use(router(readOnly));
   app.use((req, res) => res.status(404).json({ message: 'Маршрут не найден' }));
-  app.use(errors());
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const databaseUnavailable = error.code === 50 || ['MongoServerSelectionError', 'MongooseServerSelectionError',
