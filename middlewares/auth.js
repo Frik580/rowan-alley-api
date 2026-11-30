@@ -1,23 +1,23 @@
+const Admin = require('../models/admin');
 const { getPayload } = require('../utils/jwt');
 const { Unauthorized } = require('../errors/unauthorized');
 
-module.exports = (req, res, next) => {
-  const { authorization } = req.headers;
-
-  if (!authorization || !authorization.startsWith('Bearer ')) {
-    throw new Unauthorized('Необходима авторизация!!');
-  }
-
-  const token = authorization.replace('Bearer ', '');
+module.exports = async (req, res, next) => {
+  const unauthorized = () => new Unauthorized('Необходима авторизация');
+  const match = /^Bearer (\S+)$/.exec(req.get('authorization') || '');
+  if (!match) return next(unauthorized());
   let payload;
-
   try {
-    payload = getPayload(token);
-  } catch (err) {
-    next(new Unauthorized('Необходима авторизация'));
-    return;
+    payload = getPayload(match[1]);
+  } catch {
+    return next(unauthorized());
   }
-
-  req.user = payload;
-  next();
+  if (typeof payload?._id !== 'string' || !/^[a-f0-9]{24}$/.test(payload._id)) return next(unauthorized());
+  try {
+    if (!(await Admin.exists({ _id: payload._id }))) return next(unauthorized());
+    req.user = payload;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 };

@@ -1,70 +1,24 @@
 const mongoose = require('mongoose');
-const { urlPattern } = require('../utils/constants');
+const { MEDIA_PATH, VIDEO_URL } = require('../utils/media');
 
 const awardSchema = new mongoose.Schema({
-  name: String,
+  name: { type: String, required: true },
   year: String,
-  description: String,
+  description: { type: String, match: MEDIA_PATH },
 });
-
 const cardSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    // required: true,
-  },
-  years: {
-    type: String,
-    // required: true,
-  },
-  birthPlace: {
-    type: String,
-    // required: true,
-  },
-  dutyStation: {
-    type: String,
-    // required: true,
-  },
-  burialPlace: {
-    type: String,
-    // required: true,
-  },
-  rank: {
-    type: String,
-    // required: true,
-  },
+  name: { type: String, required: true },
+  years: String,
+  birthPlace: String,
+  dutyStation: String,
+  burialPlace: String,
+  rank: String,
   award: [awardSchema],
-  // awards: [String],
-  image: {
-    type: String,
-    validate: {
-      validator(v) {
-        return urlPattern.test(v);
-      },
-      message: 'Передана некорректная ссылка на фото героя',
-    },
-    // required: true,
-  },
-  trailerLink: {
-    type: String,
-    validate: {
-      validator(v) {
-        return urlPattern.test(v);
-      },
-      message: 'Передана некорректная ссылка на трейлер фильма о герое',
-    },
-    // required: true,
-  },
-  cardId: {
-    type: Number,
-    unique: true,
-    // required: true,
-  },
+  image: { type: String, match: MEDIA_PATH },
+  trailerLink: { type: String, match: VIDEO_URL },
+  cardId: { type: Number, required: true, unique: true, min: 1, max: 2147483647, validate: Number.isInteger },
   facts: [String],
-  owner: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'admin',
-    // required: true,
-  },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'admin', required: true },
 });
 
 module.exports = mongoose.model('card', cardSchema);

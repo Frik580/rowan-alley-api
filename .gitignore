@@ -15,3 +15,11 @@ node_modules
 .vscode
 
 .env
+.env.*
+!.env.example
+.vercel/
+.runtime/
+backups/
+*.archive
+*.bson
+*.ejson

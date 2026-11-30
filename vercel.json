@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "installCommand": "npm ci",
+  "regions": ["fra1"],
+  "git": {
+    "deploymentEnabled": {
+      "feat/vercel-recovery-release": false
+    }
+  }
+}
